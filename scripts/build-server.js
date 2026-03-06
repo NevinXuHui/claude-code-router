@@ -25,7 +25,7 @@ try {
   // Build the server application
   console.log('Building server application...');
   // 使用 minify 和 tree-shaking 优化体积
-  execSync('esbuild src/index.ts --bundle --platform=node --minify --tree-shaking=true --outfile=dist/index.js', {
+  execSync('esbuild src/index.ts --bundle --platform=node --minify --tree-shaking=true --external:@fastify/static --external:@fastify/multipart --outfile=dist/index.js', {
     stdio: 'inherit',
     cwd: serverDir
   });
@@ -40,6 +40,21 @@ try {
     console.log('Tiktoken WASM file copied successfully!');
   } else {
     console.warn('Warning: tiktoken_bg.wasm not found, skipping...');
+  }
+
+  // Copy UI files to server dist
+  console.log('Copying UI files...');
+  const uiDistDir = path.join(__dirname, '../packages/ui/dist');
+  if (fs.existsSync(uiDistDir)) {
+    const files = fs.readdirSync(uiDistDir);
+    files.forEach(file => {
+      const src = path.join(uiDistDir, file);
+      const dest = path.join(distDir, file);
+      fs.copyFileSync(src, dest);
+    });
+    console.log('UI files copied successfully!');
+  } else {
+    console.warn('Warning: UI dist not found, skipping...');
   }
 
   console.log('Server build completed successfully!');
